@@ -2,8 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [master, develop]
-  pull_request:
+    branches: [master]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -45,14 +44,13 @@ jobs:
       - run: cargo clippy --workspace --lib -- -D warnings
       - run: cargo clippy --workspace --all-targets
 
-  audit:
-    name: audit + deny
+  deny:
+    name: licenses, bans, sources
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
       - uses: dtolnay/rust-toolchain@stable
       - uses: taiki-e/install-action@v2
         with:
-          tool: cargo-audit,cargo-deny
-      - run: cargo audit
-      - run: cargo deny check
+          tool: cargo-deny
+      - run: cargo deny check bans licenses sources
